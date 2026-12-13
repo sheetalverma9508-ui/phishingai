@@ -58,12 +58,12 @@ PhishGuard/
 ## 3. Machine Learning Model Metrics (Held-Out 20% Test Split)
 
 Evaluated on `23,968` unseen test URLs from `119,838` deduplicated public URLs (`model/metrics.json`):
-- **Algorithm:** `RandomForestClassifier` (`n_estimators=200`, `max_depth=22`, `31` features)
-- **Test Accuracy:** `86.67%`
-- **Precision:** `90.13%`
-- **Recall:** `82.33%`
-- **F1-Score:** `86.05%`
-- **ROC-AUC:** `0.9271`
+- **Algorithm:** `RandomForestClassifier` (`n_estimators=100`, `max_depth=15`, `31` features)
+- **Test Accuracy:** `85.87%`
+- **Precision:** `89.85%`
+- **Recall:** `80.83%`
+- **F1-Score:** `85.10%`
+- **ROC-AUC:** `0.9161`
 
 Risk Level Mapping:
 - **Low Risk** (`Legitimate Website`): estimated phishing probability `< 38%`

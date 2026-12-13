@@ -1,7 +1,7 @@
 {
   "model_type": "RandomForestClassifier",
-  "n_estimators": 200,
-  "max_depth": 22,
+  "n_estimators": 100,
+  "max_depth": 15,
   "feature_count": 31,
   "feature_names": [
     "url_length",
@@ -42,75 +42,75 @@
   "skipped_invalid_samples": 9,
   "legitimate_samples": 60000,
   "phishing_samples": 59838,
-  "accuracy": 0.8667,
-  "precision": 0.9013,
-  "recall": 0.8233,
-  "f1_score": 0.8605,
-  "roc_auc": 0.9271,
+  "accuracy": 0.8587,
+  "precision": 0.8985,
+  "recall": 0.8083,
+  "f1_score": 0.851,
+  "roc_auc": 0.9161,
   "confusion_matrix": {
-    "tn": 10921,
-    "fp": 1079,
-    "fn": 2115,
-    "tp": 9853,
+    "tn": 10907,
+    "fp": 1093,
+    "fn": 2294,
+    "tp": 9674,
     "matrix": [
       [
-        10921,
-        1079
+        10907,
+        1093
       ],
       [
-        2115,
-        9853
+        2294,
+        9674
       ]
     ]
   },
   "top_features": [
     {
       "name": "suspicious_keyword_count",
-      "importance": 0.079
+      "importance": 0.0942
     },
     {
       "name": "hostname_digit_count",
-      "importance": 0.0788
-    },
-    {
-      "name": "path_length",
-      "importance": 0.0732
-    },
-    {
-      "name": "hostname_entropy",
-      "importance": 0.0709
-    },
-    {
-      "name": "num_dots",
-      "importance": 0.0664
+      "importance": 0.091
     },
     {
       "name": "special_char_count",
-      "importance": 0.0659
+      "importance": 0.0737
+    },
+    {
+      "name": "num_dots",
+      "importance": 0.0708
+    },
+    {
+      "name": "path_length",
+      "importance": 0.0704
     },
     {
       "name": "digit_count",
-      "importance": 0.0592
-    },
-    {
-      "name": "hostname_length",
-      "importance": 0.0576
+      "importance": 0.0647
     },
     {
       "name": "num_slashes",
-      "importance": 0.0567
+      "importance": 0.0588
     },
     {
-      "name": "url_length",
-      "importance": 0.0537
+      "name": "hostname_length",
+      "importance": 0.0541
+    },
+    {
+      "name": "has_suspicious_tld",
+      "importance": 0.0527
     },
     {
       "name": "num_subdomains",
-      "importance": 0.0523
+      "importance": 0.0512
     },
     {
       "name": "digit_ratio",
-      "importance": 0.0505
+      "importance": 0.0461
+    },
+    {
+      "name": "num_hyphens_total",
+      "importance": 0.0453
     }
   ],
   "thresholds": {
@@ -129,6 +129,6 @@
       "sampled_phishing": 30000
     }
   },
-  "trained_at": "2026-12-13T08:27:07.181051+00:00",
-  "training_seconds": 67.33
+  "trained_at": "2026-12-13T12:49:15.330892+00:00",
+  "training_seconds": 51.77
 }

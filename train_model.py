@@ -177,10 +177,10 @@ def train_and_evaluate() -> None:
 
     print("Training Random Forest Classifier...")
     clf = RandomForestClassifier(
-        n_estimators=200,
-        max_depth=22,
-        min_samples_split=4,
-        min_samples_leaf=2,
+        n_estimators=100,
+        max_depth=15,
+        min_samples_split=10,
+        min_samples_leaf=6,
         max_features="sqrt",
         n_jobs=-1,
         random_state=RANDOM_STATE,
@@ -227,8 +227,8 @@ def train_and_evaluate() -> None:
 
     metrics_payload = {
         "model_type": "RandomForestClassifier",
-        "n_estimators": 200,
-        "max_depth": 22,
+        "n_estimators": 100,
+        "max_depth": 15,
         "feature_count": len(FEATURE_NAMES),
         "feature_names": FEATURE_NAMES,
         "train_samples": int(len(y_train)),

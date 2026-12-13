@@ -18,7 +18,7 @@
 
 ## 3. Proposed Solution
 PhishGuard AI provides **zero-click, dual-layer defense**:
-1. **ML Structural Analysis:** Validates the URL safely offline, normalizes cosmetic prefixes (`www.`), and extracts **31 lexical, structural, and domain features** for a 200-tree **Random Forest Classifier** (`86.67%` held-out test accuracy, `0.9271` ROC-AUC).
+1. **ML Structural Analysis:** Validates the URL safely offline, normalizes cosmetic prefixes (`www.`), and extracts **31 lexical, structural, and domain features** for a 100-tree **Random Forest Classifier** (`85.87%` held-out test accuracy, `0.9161` ROC-AUC).
 2. **Offline QR Threat Inspection:** Decodes QR code images locally via OpenCV/Pillow and routes the extracted URL through the same ML + Gemini pipeline without ever opening it.
 3. **Google Gemini AI Analyst & Assistant:** Converts raw ML scores and URL features into plain-English explanations, tailored recommendations, and an interactive cybersecurity chatbot—without ever letting Gemini override or fabricate ML detections.
 
