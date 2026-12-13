@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050814" />
+  <title>PhishGuard AI – AI-Based Phishing &amp; QR Threat Detector</title>
+  <link rel="manifest" href="{{ url_for('manifest') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="cyber-bg" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#scanner" class="brand" aria-label="PhishGuard AI Home">
+        <span class="brand-logo">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" width="36" height="36">
+            <defs>
+              <linearGradient id="pgGrad" x1="4" y1="2" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#6366f1" />
+                <stop offset="100%" stop-color="#a855f7" />
+              </linearGradient>
+            </defs>
+            <path d="M18 3L5 8.5V17.5C5 25.4 10.55 31.85 18 33.5C25.45 31.85 31 25.4 31 17.5V8.5L18 3Z"
+                  fill="rgba(56,189,248,0.14)" stroke="url(#pgGrad)" stroke-width="2.2" />
+            <circle cx="18" cy="17.5" r="5.5" stroke="#38bdf8" stroke-width="1.8" />
+            <path d="M15.4 17.6L17.2 19.4L21.0 15.6" stroke="#10b981" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">PhishGuard AI</span>
+          <span class="brand-tagline">Detect Threats. Protect Your Digital World.</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <button type="button" class="nav-btn active" data-section="scanner">Scanner</button>
+        <button type="button" class="nav-btn" data-section="dashboard">Dashboard</button>
+        <button type="button" class="nav-btn" data-section="assistant">AI Assistant</button>
+        <button type="button" class="nav-btn" data-section="awareness">Awareness</button>
+        <button type="button" class="nav-btn" data-section="history">History</button>
+        <button type="button" class="nav-btn" data-section="model">ML Model</button>
+      </nav>
+
+      <div class="header-badges">
+        <div class="gemini-pill {{ 'gemini-on' if gemini_configured else 'gemini-off' }}"
+             title="Google Gemini API Status ({{ gemini_model }})">
+          <span class="pulse-dot {{ 'dot-green' if gemini_configured else 'dot-amber' }}"></span>
+          <span>{{ 'Gemini AI Ready' if gemini_configured else 'Gemini Key Needed' }}</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- Hero & Dual Scanner (URL + QR Code) -->
+    <section id="scanner" class="section-block active-section">
+      <div class="hero-card glass-panel">
+        <div class="hero-top-row">
+          <div class="hero-badge">
+            <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15">
+              <path fill-rule="evenodd" d="M10 1a4.5 4.5 0 00-4.5 4.5V9H5a2 2 0 00-2 2v6a2 2 0 002 2h10a2 2 0 002-2v-6a2 2 0 00-2-2h-.5V5.5A4.5 4.5 0 0010 1zm3 8V5.5a3 3 0 10-6 0V9h6z" clip-rule="evenodd" />
+            </svg>
+            <span>Random Forest ML + Google Gemini AI Threat Intelligence</span>
+          </div>
+          <span class="zero-click-pill">Zero-Click Safe Inspection</span>
+        </div>
+
+        <h1 class="hero-title">
+          Inspect <span class="gradient-text">Suspicious URLs &amp; QR Codes</span> Before You Click
+        </h1>
+        <p class="hero-desc">
+          PhishGuard AI extracts 31 structural and domain signals, scores risk using a trained
+          Random Forest classifier, and generates plain-English explanations &amp; personalized safety
+          actions via the official Google Gemini API — without ever opening target links.
+        </p>
+
+        <!-- Scanner Mode Tabs -->
+        <div class="scanner-tabs" role="tablist" aria-label="Scanner mode">
+          <button type="button" id="tabUrlBtn" class="scanner-tab active" role="tab" aria-selected="true" data-mode="url">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span>Smart URL Scanner</span>
+          </button>
+          <button type="button" id="tabQrBtn" class="scanner-tab" role="tab" aria-selected="false" data-mode="qr">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17">
+              <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+              <rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6"/>
+            </svg>
+            <span>QR Code Scanner</span>
+          </button>
+        </div>
+
+        <!-- Mode 1: URL Input Form -->
+        <div id="urlScannerPanel">
+          <form id="scanForm" class="scan-form" novalidate>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="M21 21l-4.35-4.35"></path>
+                </svg>
+              </span>
+              <input
+                type="url"
+                id="urlInput"
+                name="url"
+                placeholder="Enter website URL to inspect (e.g., https://www.example.com or http://192.168.1.45/login)"
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Website URL to scan"
+                required
+              />
+              <button type="button" id="clearInputBtn" class="clear-input-btn hidden" title="Clear URL input" aria-label="Clear input">
+                &times;
+              </button>
+            </div>
+            <button type="submit" id="scanBtn" class="btn-primary">
+              <span class="btn-label">Scan Website</span>
+              <span class="btn-spinner hidden" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <!-- Sample Test Cases for Live Demo -->
+          <div class="sample-bar">
+            <span class="sample-label">Try demo URLs:</span>
+            <button type="button" class="sample-chip chip-safe" data-sample="https://www.google.com">
+              Low Risk: google.com
+            </button>
+            <button type="button" class="sample-chip chip-safe" data-sample="https://github.com/scikit-learn/scikit-learn">
+              Low Risk: github.com
+            </button>
+            <button type="button" class="sample-chip chip-warn" data-sample="https://shop-deals-online.net/catalog">
+              Medium Risk Demo
+            </button>
+            <button type="button" class="sample-chip chip-danger" data-sample="http://192.168.1.45/paypal/login.php">
+              High Risk: IP + Brand
+            </button>
+            <button type="button" class="sample-chip chip-danger" data-sample="https://paypal.com.secure-verify-account.tk/login">
+              High Risk: Spoofed TLD
+            </button>
+          </div>
+        </div>
+
+        <!-- Mode 2: QR Code Upload Form -->
+        <div id="qrScannerPanel" class="hidden">
+          <form id="qrForm" class="qr-form">
+            <label for="qrFileInput" id="qrDropzone" class="qr-dropzone">
+              <input type="file" id="qrFileInput" accept=".png,.jpg,.jpeg,.webp,.bmp,.gif,image/*" class="sr-only" />
+              <div id="qrPlaceholder" class="qr-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="38" height="38">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <strong>Drop a QR code image here or click to browse</strong>
+                <span>Supports PNG, JPG, WEBP, BMP, GIF (max 5 MB). Extracted URLs are NEVER opened automatically.</span>
+              </div>
+              <div id="qrPreviewWrap" class="qr-preview-wrap hidden">
+                <img id="qrPreviewImg" alt="Uploaded QR Code Preview" />
+                <div class="qr-file-meta">
+                  <strong id="qrFileName"></strong>
+                  <span>Click to change image</span>
+                </div>
+              </div>
+            </label>
+            <div class="qr-actions">
+              <button type="submit" id="scanQrBtn" class="btn-primary">
+                <span class="btn-label">Scan QR Code</span>
+                <span class="btn-spinner hidden" aria-hidden="true"></span>
+              </button>
+              <button type="button" id="toggleCameraBtn" class="btn-secondary">
+                Use Live Camera
+              </button>
+              <button type="button" id="clearQrBtn" class="btn-secondary hidden">Clear Image</button>
+            </div>
+          </form>
+
+          <!-- Optional Live Camera QR Scanner -->
+          <div id="qrCameraBox" class="qr-camera-box hidden">
+            <video id="qrVideo" autoplay playsinline muted></video>
+            <canvas id="qrCanvas" class="hidden"></canvas>
+            <div class="qr-camera-controls">
+              <span id="qrCameraStatus" class="qr-camera-status">Point a QR code at your webcam...</span>
+              <div class="qr-actions">
+                <button type="button" id="captureCameraBtn" class="btn-primary btn-sm">Capture &amp; Scan Frame</button>
+                <button type="button" id="stopCameraBtn" class="btn-danger-outline btn-sm">Stop Camera</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sample-bar">
+            <span class="sample-label">Download sample QR images:</span>
+            <a class="sample-chip chip-safe download-chip" href="{{ url_for('static', filename='demo_qr/demo_qr_low_risk.png') }}" download="demo_qr_low_risk.png">
+              Low Risk QR (.png)
+            </a>
+            <a class="sample-chip chip-warn download-chip" href="{{ url_for('static', filename='demo_qr/demo_qr_medium_risk.png') }}" download="demo_qr_medium_risk.png">
+              Medium Risk QR (.png)
+            </a>
+            <a class="sample-chip chip-danger download-chip" href="{{ url_for('static', filename='demo_qr/demo_qr_high_risk.png') }}" download="demo_qr_high_risk.png">
+              High Risk QR (.png)
+            </a>
+          </div>
+        </div>
+
+        <div id="scanLoadingBanner" class="loading-banner hidden" role="status">
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span id="scanLoadingText">Extracting 31 URL features, running Random Forest inference, and generating Gemini AI explanation...</span>
+        </div>
+
+        <div id="scanError" class="alert-error hidden" role="alert"></div>
+
+        <p class="safety-note">
+          <svg viewBox="0 0 20 20" fill="currentColor" width="15" height="15">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a.75.75 0 000 1.5h.253a.25.25 0 01.244.304l-.459 2.066A1.75 1.75 0 0010.747 15H11a.75.75 0 000-1.5h-.253a.25.25 0 01-.244-.304l.459-2.066A1.75 1.75 0 009.253 9H9z" clip-rule="evenodd" />
+          </svg>
+          <span>{{ disclaimer }}</span>
+        </p>
+      </div>
+
+      <!-- Detection & Risk Analysis Result Panel -->
+      <div id="resultPanel" class="result-panel glass-panel hidden" aria-live="polite">
+        <div class="result-header">
+          <div class="result-title-group">
+            <div class="badge-row">
+              <span id="resultRiskBadge" class="status-badge"></span>
+              <span id="resultSourceBadge" class="source-pill"></span>
+            </div>
+            <h2 id="resultClassification" class="result-classification"></h2>
+            <p id="resultStatus" class="result-status-text"></p>
+            <div class="scanned-url-box">
+              <span class="scanned-url-label">Inspected URL (non-clickable for your protection):</span>
+              <code id="resultUrl" class="scanned-url-code"></code>
+            </div>
+            <div id="urlAnatomyBar" class="url-anatomy"></div>
+          </div>
+
+          <div class="gauge-card">
+            <svg class="risk-gauge" viewBox="0 0 140 140" width="140" height="140">
+              <circle class="gauge-track" cx="70" cy="70" r="56" />
+              <circle id="gaugeProgress" class="gauge-progress" cx="70" cy="70" r="56" />
+            </svg>
+            <div class="gauge-center">
+              <span id="resultRiskScore" class="gauge-value">0%</span>
+              <span class="gauge-caption">Est. Risk Score</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Gemini AI Explanation Panel -->
+        <div id="geminiPanel" class="gemini-card">
+          <div class="gemini-card-head">
+            <div class="gemini-title-wrap">
+              <span class="gemini-sparkle" aria-hidden="true">&#10022;</span>
+              <div>
+                <h3>Google Gemini AI Security Brief</h3>
+                <span id="geminiModelTag" class="gemini-sub">Grounded strictly in Random Forest output &amp; extracted URL signals</span>
+              </div>
+            </div>
+            <div class="gemini-card-actions">
+              <button type="button" id="downloadReportBtn" class="btn-secondary btn-sm">
+                Download Report
+              </button>
+              <button type="button" id="askAssistantBtn" class="btn-secondary btn-sm">
+                Ask AI Assistant About This Link
+              </button>
+            </div>
+          </div>
+          <div id="geminiContent" class="gemini-body"></div>
+        </div>
+
+        <div class="result-grid">
+          <!-- Suspicious URL Characteristics -->
+          <div class="result-subcard">
+            <h3>
+              <svg viewBox="0 0 20 20" fill="currentColor" width="18" height="18">
+                <path fill-rule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495zM10 5a.75.75 0 01.75.75v3.5a.75.75 0 01-1.5 0v-3.5A.75.75 0 0110 5zm0 9a1 1 0 100-2 1 1 0 000 2z" clip-rule="evenodd" />
+              </svg>
+              Detected URL Characteristics
+            </h3>
+            <ul id="reasonsList" class="reasons-list"></ul>
+          </div>
+
+          <!-- Recommended Action + Extracted Telemetry -->
+          <div class="result-right-col">
+            <div id="recommendationBox" class="recommendation-box">
+              <h3>Recommended Safety Action</h3>
+              <p id="resultRecommendation"></p>
+            </div>
+
+            <div class="result-subcard">
+              <h3>ML Feature Telemetry</h3>
+              <div id="featureTelemetryGrid" class="telemetry-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-footer-note">
+          <span id="modelConfidenceNote"></span>
+          <span>&bull;</span>
+          <span id="resultDisclaimer"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Security Analytics Dashboard Section -->
+    <section id="dashboard" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2>Risk Analysis &amp; Telemetry Dashboard</h2>
+          <p>Live statistics aggregated from your URL and QR scans stored in SQLite.</p>
+        </div>
+        <button type="button" id="refreshDashboardBtn" class="btn-secondary">
+          Refresh Stats
+        </button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card glass-panel">
+          <span class="kpi-label">Total Scans</span>
+          <span id="statTotalScans" class="kpi-value">0</span>
+          <span id="statQrSub" class="kpi-sub">0 QR code scans</span>
+        </div>
+        <div class="kpi-card glass-panel kpi-green">
+          <span class="kpi-label">Low Risk (Legitimate)</span>
+          <span id="statLegitCount" class="kpi-value">0</span>
+          <span id="statLegitPct" class="kpi-sub">0% of scans</span>
+        </div>
+        <div class="kpi-card glass-panel kpi-yellow">
+          <span class="kpi-label">Medium Risk (Suspicious)</span>
+          <span id="statSuspCount" class="kpi-value">0</span>
+          <span id="statSuspPct" class="kpi-sub">0% of scans</span>
+        </div>
+        <div class="kpi-card glass-panel kpi-red">
+          <span class="kpi-label">High Risk (Phishing)</span>
+          <span id="statPhishCount" class="kpi-value">0</span>
+          <span id="statPhishPct" class="kpi-sub">0% of scans</span>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card glass-panel">
+          <div class="chart-head">
+            <h3>Risk Level Distribution</h3>
+            <span class="chart-sub" id="avgRiskBadge">Avg Risk: 0%</span>
+          </div>
+          <div id="donutChartContainer" class="chart-body"></div>
+        </div>
+
+        <div class="chart-card glass-panel">
+          <div class="chart-head">
+            <h3>Recent Scan Risk Scores</h3>
+            <span class="chart-sub">Last 12 scans (0–100%)</span>
+          </div>
+          <div id="trendChartContainer" class="chart-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Cybersecurity Assistant (Gemini Chatbot) -->
+    <section id="assistant" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2>AI Cybersecurity Assistant</h2>
+          <p>Powered by Google Gemini API — ask about suspicious links, QR scams, passwords, or online fraud.</p>
+        </div>
+        <div class="assistant-header-actions">
+          <span id="chatContextPill" class="context-pill hidden">Latest Scan Attached</span>
+          <button type="button" id="clearChatBtn" class="btn-secondary">New Chat</button>
+        </div>
+      </div>
+
+      <div class="assistant-shell glass-panel">
+        <div class="assistant-prompts">
+          <span class="sample-label">Suggested questions:</span>
+          <button type="button" class="prompt-chip" data-prompt="How do attackers disguise phishing links to look like real banks or brands?">
+            Lookalike domains
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="What is QR code phishing (quishing) and how do I stay safe before scanning?">
+            QR code scams
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="I accidentally clicked a suspicious link. What immediate steps should I take?">
+            Clicked a bad link?
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="What are the best practices for strong passwords and multi-factor authentication?">
+            Passwords &amp; MFA
+          </button>
+          <button type="button" class="prompt-chip" id="prefillMsgBtn">
+            Analyze Suspicious SMS/Email
+          </button>
+        </div>
+
+        <div id="chatMessages" class="chat-messages" aria-live="polite">
+          <div class="chat-msg chat-assistant">
+            <div class="chat-avatar">AI</div>
+            <div class="chat-bubble">
+              <p>Hello! I am the <strong>PhishGuard AI Cybersecurity Assistant</strong> powered by Google Gemini.</p>
+              <p>Ask me anything about phishing URLs, QR code scams, fake OTP/payment traps, password hygiene, or your latest scan results.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="chatError" class="alert-error hidden" role="alert"></div>
+
+        <form id="chatForm" class="chat-form">
+          <input
+            type="text"
+            id="chatInput"
+            placeholder="Ask a cybersecurity question (e.g., Why is an IP address in a URL risky?)..."
+            maxlength="1500"
+            autocomplete="off"
+            aria-label="Cybersecurity question"
+            required
+          />
+          <button type="submit" id="chatSendBtn" class="btn-primary">
+            <span class="btn-label">Ask Gemini</span>
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Phishing Awareness & Education Section -->
+    <section id="awareness" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2>Cybersecurity Awareness Hub</h2>
+          <p>Essential knowledge to recognize social engineering and protect your accounts.</p>
+        </div>
+      </div>
+
+      <div class="awareness-grid">
+        <article class="awareness-card glass-panel">
+          <div class="awareness-icon icon-blue">01</div>
+          <h3>How Phishing Works</h3>
+          <p>Attackers impersonate trusted banks, universities, or courier services via SMS, email, or QR codes to create fake urgency ("Account suspended!"). Clicking leads to a lookalike page designed to steal credentials or OTPs.</p>
+          <ul class="awareness-list">
+            <li>Bait message triggers fear or urgency</li>
+            <li>Deceptive link or QR redirects to clone site</li>
+            <li>Stolen login/card data enables account takeover</li>
+          </ul>
+        </article>
+
+        <article class="awareness-card glass-panel">
+          <div class="awareness-icon icon-purple">02</div>
+          <h3>How to Identify Fake Websites</h3>
+          <p>Always inspect the <strong>registered domain</strong> (the part right before the first single <code>/</code>), not just the brand word in the URL.</p>
+          <ul class="awareness-list">
+            <li>Subdomain spoofing: <code>paypal.com.verify-user.tk</code> belongs to <code>verify-user.tk</code></li>
+            <li>Raw IP hosts like <code>http://192.168.x.x/login</code></li>
+            <li>Extra hyphens, punycode (<code>xn--</code>), or unfamiliar extensions</li>
+          </ul>
+        </article>
+
+        <article class="awareness-card glass-panel">
+          <div class="awareness-icon icon-amber">03</div>
+          <h3>Common Online Scams</h3>
+          <p>Modern scams go beyond email and exploit mobile habits and instant payment apps.</p>
+          <ul class="awareness-list">
+            <li><strong>Quishing:</strong> Malicious QR codes pasted over parking/menu stickers</li>
+            <li><strong>Fake KYC / Bank Alerts:</strong> Urgent links asking to "update PAN/card"</li>
+            <li><strong>Parcel &amp; Prize Traps:</strong> Small "redelivery fee" forms harvesting cards</li>
+          </ul>
+        </article>
+
+        <article class="awareness-card glass-panel">
+          <div class="awareness-icon icon-green">04</div>
+          <h3>Tips for Safe Browsing</h3>
+          <p>Combine automated scanning with strong everyday security habits—never trust a link blindly, even if it shows HTTPS.</p>
+          <ul class="awareness-list">
+            <li>Verify suspicious URLs and QR images in PhishGuard AI before opening</li>
+            <li>Enable app-based or hardware MFA on email &amp; banking accounts</li>
+            <li>Use a password manager (it refuses to auto-fill on fake domains)</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Scan History Section -->
+    <section id="history" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2>Scan History</h2>
+          <p>Saved URL &amp; QR scan records stored locally in SQLite without exposing private user data.</p>
+        </div>
+        <div class="history-actions">
+          <button type="button" id="exportCsvBtn" class="btn-secondary">
+            Export CSV
+          </button>
+          <button type="button" id="clearHistoryBtn" class="btn-danger-outline">
+            Clear Scan History
+          </button>
+        </div>
+      </div>
+
+      <div class="history-toolbar glass-panel">
+        <div class="filter-pills" role="group" aria-label="Filter scan history">
+          <button type="button" class="filter-pill active" data-filter="All">All</button>
+          <button type="button" class="filter-pill" data-filter="Legitimate Website">Low Risk</button>
+          <button type="button" class="filter-pill" data-filter="Suspicious Website">Medium Risk</button>
+          <button type="button" class="filter-pill" data-filter="Phishing Website">High Risk</button>
+        </div>
+        <div class="history-search-box">
+          <input type="text" id="historySearch" placeholder="Search scanned URLs..." aria-label="Search scan history" />
+        </div>
+      </div>
+
+      <div class="table-wrapper glass-panel">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Scanned URL</th>
+              <th>Source</th>
+              <th>ML Prediction</th>
+              <th>Risk Level</th>
+              <th>Est. Score</th>
+              <th>HTTPS</th>
+              <th>Date &amp; Time</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody">
+            <tr>
+              <td colspan="8" class="empty-cell">No scans recorded yet. Scan a URL or QR code above to begin.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Machine Learning Model Performance Section -->
+    <section id="model" class="section-block">
+      <div class="section-header">
+        <div>
+          <h2>Machine Learning Model Transparency</h2>
+          <p>Real evaluation metrics measured on a held-out 20% stratified test split ({{ metrics.get('total_valid_samples', 0)|int }} deduplicated public URLs).</p>
+        </div>
+      </div>
+
+      <div class="model-kpi-grid">
+        <div class="kpi-card glass-panel">
+          <span class="kpi-label">Test Accuracy</span>
+          <span class="kpi-value" id="modelAcc">
+            {{ "%.2f"|format((metrics.get('accuracy', 0) * 100)) }}%
+          </span>
+          <span class="kpi-sub">{{ metrics.get('test_samples', 0) }} held-out test URLs</span>
+        </div>
+        <div class="kpi-card glass-panel">
+          <span class="kpi-label">Precision</span>
+          <span class="kpi-value" id="modelPrec">
+            {{ "%.2f"|format((metrics.get('precision', 0) * 100)) }}%
+          </span>
+          <span class="kpi-sub">Phishing positive predictive value</span>
+        </div>
+        <div class="kpi-card glass-panel">
+          <span class="kpi-label">Recall</span>
+          <span class="kpi-value" id="modelRec">
+            {{ "%.2f"|format((metrics.get('recall', 0) * 100)) }}%
+          </span>
+          <span class="kpi-sub">Phishing detection sensitivity</span>
+        </div>
+        <div class="kpi-card glass-panel">
+          <span class="kpi-label">F1-Score / ROC-AUC</span>
+          <span class="kpi-value" id="modelF1">
+            {{ "%.2f"|format((metrics.get('f1_score', 0) * 100)) }}%
+          </span>
+          <span class="kpi-sub">ROC-AUC: {{ "%.4f"|format(metrics.get('roc_auc', 0)) }}</span>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="chart-card glass-panel">
+          <div class="chart-head">
+            <h3>Confusion Matrix (Test Set)</h3>
+            <span class="chart-sub">{{ metrics.get('n_estimators', 200) }} Random Forest Trees</span>
+          </div>
+          <div id="confusionMatrixContainer" class="cm-grid"></div>
+        </div>
+
+        <div class="chart-card glass-panel">
+          <div class="chart-head">
+            <h3>Top Predictive URL Features</h3>
+            <span class="chart-sub">Gini feature importance</span>
+          </div>
+          <div id="featureImportanceContainer" class="importance-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clear History Confirmation Modal -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card glass-panel">
+      <h3 id="modalTitle">Clear Scan History?</h3>
+      <p>This will permanently delete all saved URL and QR scan records from the local SQLite database.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancelClearBtn" class="btn-secondary">Cancel</button>
+        <button type="button" id="confirmClearBtn" class="btn-danger">Yes, Clear All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Historical Scan Inspection Modal -->
+  <div id="inspectModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="inspectTitle">
+    <div class="modal-card modal-wide glass-panel">
+      <div class="modal-head">
+        <h3 id="inspectTitle">Saved Scan Report</h3>
+        <button type="button" id="closeInspectBtn" class="close-modal-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="inspectBody" class="inspect-body"></div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>PhishGuard AI &bull; Detect Threats. Protect Your Digital World.</span>
+      <span>Powered by Flask, Scikit-learn Random Forest, Google Gemini API, OpenCV &amp; SQLite</span>
+    </div>
+  </footer>
+
+  <script>
+    window.PHISHGUARD_METRICS = {{ metrics | tojson }};
+    window.PHISHGUARD_GEMINI_CONFIGURED = {{ gemini_configured | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
