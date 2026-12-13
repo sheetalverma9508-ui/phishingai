@@ -1,12 +1,19 @@
-flask>=3.0.0
+# Pinned exactly. The model bundle in model/parts is pickled by scikit-learn
+# 1.10.0; loading it under a different minor version raises
+# "TypeError: __cinit__() takes exactly 3 positional arguments (4 given)".
+# scikit-learn 1.10.0 requires Python >= 3.12; we run 3.13 (see Dockerfile).
+# Every pin below has a cp313 manylinux wheel, so no source builds are needed.
+flask==3.1.3
 scikit-learn==1.10.0
-pandas>=2.2.0
-numpy>=2.0.0
-joblib>=1.4.0
-tldextract>=5.1.0
-requests>=2.32.0
-google-genai>=1.0.0
-python-dotenv>=1.0.1
-opencv-python-headless>=4.10.0
-pillow>=10.4.0
-gunicorn>=22.0.0
+numpy==2.4.6
+scipy==1.18.1
+joblib==1.6.0
+tldextract==5.4.0
+google-genai==3.9.0
+python-dotenv==1.2.4
+opencv-python-headless==5.1.0.95
+pillow==13.0.0
+gunicorn==27.0.1
+
+# Training only (train_model.py); not imported at runtime.
+pandas==3.1.2
