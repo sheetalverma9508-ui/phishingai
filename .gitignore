@@ -4,5 +4,6 @@ __pycache__/
 .env
 database/*.db
 dataset/*.csv
+model/phishguard_rf_model.joblib
 .DS_Store
 Thumbs.db

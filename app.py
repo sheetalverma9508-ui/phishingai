@@ -49,8 +49,30 @@ app.config["JSON_SORT_KEYS"] = False
 app.config["MAX_CONTENT_LENGTH"] = MAX_QR_FILE_BYTES + (256 * 1024)
 
 
+def _ensure_model_file() -> None:
+    """Reassemble model bundle from model/parts/* if full .joblib is absent (e.g. fresh deploy)."""
+    if os.path.exists(MODEL_PATH):
+        return
+    parts_dir = os.path.join(BASE_DIR, "model", "parts")
+    if not os.path.isdir(parts_dir):
+        return
+    part_files = sorted(
+        f for f in os.listdir(parts_dir) if f.startswith("model.part")
+    )
+    if not part_files:
+        return
+    os.makedirs(os.path.dirname(MODEL_PATH), exist_ok=True)
+    tmp_path = f"{MODEL_PATH}.{os.getpid()}.tmp"
+    with open(tmp_path, "wb") as out_fp:
+        for name in part_files:
+            with open(os.path.join(parts_dir, name), "rb") as part_fp:
+                out_fp.write(part_fp.read())
+    os.replace(tmp_path, MODEL_PATH)
+
+
 def load_model_bundle() -> dict[str, Any]:
     """Load the trained Random Forest model bundle from disk."""
+    _ensure_model_file()
     if not os.path.exists(MODEL_PATH):
         raise FileNotFoundError(
             f"Trained model not found at '{MODEL_PATH}'. Run 'python train_model.py' first."

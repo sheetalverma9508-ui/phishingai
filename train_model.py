@@ -265,7 +265,7 @@ def train_and_evaluate() -> None:
         "metrics": metrics_payload,
     }
 
-    joblib.dump(bundle, MODEL_PATH, compress=3)
+    joblib.dump(bundle, MODEL_PATH, compress=("lzma", 6))
     with open(METRICS_PATH, "w", encoding="utf-8") as fp_json:
         json.dump(metrics_payload, fp_json, indent=2)
 
